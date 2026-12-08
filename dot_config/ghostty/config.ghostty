@@ -16,3 +16,7 @@ keybind = ctrl+shift+n=new_window
 
 # Terminal
 term = xterm-256color
+
+# Clipboard
+clipboard-read = allow
+clipboard-write = allow
