@@ -1,0 +1,61 @@
+{{ $os := .chezmoi.os -}}
+{{- $arch := .chezmoi.arch -}}
+{{- $exe := "" -}}
+{{- if eq $os "windows" }}{{ $exe = ".exe" }}{{ end -}}
+# Oh My Zsh
+[".oh-my-zsh"]
+    type = "git-repo"
+    url = "https://github.com/ohmyzsh/ohmyzsh.git"
+    refreshPeriod = "168h"
+
+# TPM (Tmux Plugin Manager)
+[".tmux/plugins/tpm"]
+    type = "git-repo"
+    url = "https://github.com/tmux-plugins/tpm"
+    refreshPeriod = "168h"
+
+# Theme.sh
+["bin/theme.sh"]
+    type = "git-repo"
+    url = "https://github.com/lemnos/theme.sh.git"
+    refreshPeriod = "168h"
+
+# ZSH Syntax Highlighting
+[".zsh-syntax-highlighting"]
+    type = "git-repo"
+    url = "https://github.com/zsh-users/zsh-syntax-highlighting.git"
+    refreshPeriod = "168h"
+
+
+# Oh My Posh (assets: posh-{linux,darwin,windows}-{amd64,arm64}[.exe])
+{{ if and (has $os (list "linux" "darwin" "windows")) (has $arch (list "amd64" "arm64")) -}}
+["bin/oh-my-posh{{ $exe }}"]
+    type = "file"
+    url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/posh-{{ $os }}-{{ $arch }}{{ $exe }}"
+    executable = true
+    refreshPeriod = "168h"
+{{ end }}
+# Fastfetch (linux: tar.gz, macOS: universal tar.gz, windows: zip)
+{{- $ffArch := "" -}}
+{{- if eq $arch "amd64" }}{{ $ffArch = "amd64" }}{{ else if eq $arch "arm64" }}{{ $ffArch = "aarch64" }}{{ end }}
+{{ if and (eq $os "linux") $ffArch -}}
+["bin/fastfetch"]
+    type = "archive-file"
+    url = "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-{{ $ffArch }}.tar.gz"
+    path = "fastfetch-linux-{{ $ffArch }}/usr/bin/fastfetch"
+    executable = true
+    refreshPeriod = "168h"
+{{ else if eq $os "darwin" -}}
+["bin/fastfetch"]
+    type = "archive-file"
+    url = "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-macos-universal.tar.gz"
+    path = "fastfetch-macos-universal/usr/bin/fastfetch"
+    executable = true
+    refreshPeriod = "168h"
+{{ else if and (eq $os "windows") $ffArch -}}
+["bin/fastfetch.exe"]
+    type = "archive-file"
+    url = "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-windows-{{ $ffArch }}.zip"
+    path = "fastfetch.exe"
+    refreshPeriod = "168h"
+{{ end -}}
