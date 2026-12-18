@@ -1,0 +1,64 @@
+/* Gruvbox dark (medium contrast) for mddog. Colors are literal hex, as mddog requires. */
+:root {
+  color-scheme: dark;
+  --mddog-base: github-dark;
+  --mddog-layout: github;
+
+  /* The terminal chrome */
+  --mddog-bg: #282828;
+  --mddog-fg: #ebdbb2;
+  --mddog-fg-muted: #a89984;
+  --mddog-fg-bright: #fbf1c7;
+  --mddog-selection-bg: #504945;
+  --mddog-bar-bg: #3c3836;
+  --mddog-border: #504945;
+  --mddog-skeleton: #3c3836;
+
+  /* The page */
+  --mddog-text: #ebdbb2;
+  --mddog-text-muted: #a89984;
+  --mddog-heading: #fabd2f;
+  --mddog-heading-colors: #fb4934 #fabd2f #b8bb26 #8ec07c #83a598 #d3869b;
+  --mddog-link: #83a598;
+  --mddog-accent: #fe8019;
+  --mddog-code-bg: #3c3836;
+  --mddog-code-fg: #fe8019;
+  --mddog-pre-bg: #1d2021;
+  --mddog-alt-bg: #32302f;
+  --mddog-rule: #504945;
+  --mddog-mark-bg: #b57614;
+  --mddog-match-bg: #fabd2f;
+  --mddog-match-current-bg: #fe8019;
+  --mddog-match-fg: #282828;
+  --mddog-match-current-fg: #282828;
+  --mddog-hint-bg: #fabd2f;
+  --mddog-hint-bg-end: #d79921;
+  --mddog-hint-border: #b57614;
+  --mddog-hint-fg: #282828;
+  --mddog-hint-fg-typed: #928374;
+  --mddog-text-selection: #665c54;
+  --mddog-alert-note: #83a598;
+  --mddog-alert-tip: #b8bb26;
+  --mddog-alert-important: #d3869b;
+  --mddog-alert-warning: #fabd2f;
+  --mddog-alert-caution: #fb4934;
+  --mddog-alert-note-bar: #83a598;
+  --mddog-alert-tip-bar: #b8bb26;
+  --mddog-alert-important-bar: #d3869b;
+  --mddog-alert-warning-bar: #fabd2f;
+  --mddog-alert-caution-bar: #fb4934;
+  --mddog-diff-add-bg: #34381b;
+  --mddog-diff-del-bg: #442e2d;
+  --mddog-button-bg: #504945;
+
+  /* Code */
+  --mddog-pl-comment: #928374;
+  --mddog-pl-keyword: #fb4934;
+  --mddog-pl-string: #b8bb26;
+  --mddog-pl-constant: #d3869b;
+  --mddog-pl-entity: #fabd2f;
+  --mddog-pl-inserted: #b8bb26;
+  --mddog-pl-deleted: #fb4934;
+  --mddog-pl-variable: #83a598;
+  --mddog-pl-tag: #8ec07c;
+}
