@@ -1,0 +1,16 @@
+[flavor]
+dark = "gruvbox-dark"
+light = "gruvbox-dark"
+
+[tabs]
+sep_inner = { open = "\ue0b6", close = "\ue0b4" }
+sep_outer = { open = "\ue0b6", close = "\ue0b4" }
+
+[indicator]
+padding = { open = "\ue0b6", close = "\ue0b4" }
+
+[status]
+sep_left  = { open = "\ue0b6", close = "\ue0b4" }
+sep_right = { open = "\ue0b6", close = "\ue0b4" }
+
+
