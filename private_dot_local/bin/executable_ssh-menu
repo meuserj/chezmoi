@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+
+# 1. Gather SSH hosts from config
+SSH_HOSTS=$(awk '/^Host / {for (i=2; i<=NF; i++) if ($i !~ /[*?]/) print "[SSH] " $i}' ~/.ssh/config)
+
+# 2. Gather RDP hosts from our custom file
+RDP_FILE="$HOME/.rdp_hosts"
+RDP_HOSTS=""
+if [[ -f "$RDP_FILE" ]]; then
+    RDP_HOSTS=$(awk '
+        /^#/ || NF==0 {next} 
+        {
+            pass=""; 
+            for(i=4; i<=NF; i++) pass = pass (i==4?"":" ") $i; 
+            print "[RDP]", $1, $2, $3, pass
+        }
+    ' "$RDP_FILE")
+fi
+
+# 3. Gather running Docker containers
+DOCKER_HOSTS=""
+if command -v docker &>/dev/null && docker info &>/dev/null 2>&1; then
+    DOCKER_HOSTS=$(docker ps --format '{{.Names}}' | while read -r name; do
+        echo "[DOC] $name"
+    done)
+fi
+
+# 4. Gather tmuxinator projects
+TMUXINATOR_HOSTS=""
+if command -v tmuxinator &>/dev/null; then
+    TMUXINATOR_HOSTS=$(tmuxinator list -n 2>/dev/null | tail -n +2 | while read -r name; do
+        [[ -n "$name" ]] && echo "[TXS] $name"
+    done)
+fi
+
+# 5. Combined menu
+SELECTED=$(printf "%s\n%s\n%s\n%s" "$SSH_HOSTS" "$RDP_HOSTS" "$DOCKER_HOSTS" "$TMUXINATOR_HOSTS" | sed '/^$/d' | fzf \
+    --prompt="🔍 Select Target: " \
+    --with-nth=1..2 \
+    --height=100% \
+    --layout=reverse \
+    --border)
+
+# Exit if nothing selected
+[[ -z "$SELECTED" ]] && exit
+
+# 6. Parse choice
+TYPE=$(echo "$SELECTED" | awk '{print $1}')
+
+if [[ "$TYPE" == "[SSH]" ]]; then
+    HOST=$(echo "$SELECTED" | awk '{print $2}')
+    ssh "$HOST"
+
+elif [[ "$TYPE" == "[DOC]" ]]; then
+    CONTAINER=$(echo "$SELECTED" | awk '{print $2}')
+    # Try bash first, fall back to sh
+    if docker exec "$CONTAINER" which bash &>/dev/null 2>&1; then
+        docker exec -it "$CONTAINER" bash
+    else
+        docker exec -it "$CONTAINER" sh
+    fi
+
+elif [[ "$TYPE" == "[TXS]" ]]; then
+    PROJECT=$(echo "$SELECTED" | awk '{print $2}')
+    tmuxinator start "$PROJECT"
+
+elif [[ "$TYPE" == "[RDP]" ]]; then
+    ADDR=$(echo "$SELECTED" | awk '{print $3}')
+    RAW_USER=$(echo "$SELECTED" | awk '{print $4}')
+    PASSWORD=$(echo "$SELECTED" | cut -d' ' -f5-)
+    
+    # Normalize double backslashes to a single backslash just in case
+    CLEAN_USER="${RAW_USER//\\\\/\\}"
+    
+    # Initialize a bash array to build the FreeRDP command safely
+    RDP_CMD=(xfreerdp3 /v:"$ADDR")
+    
+    # Check if the username contains a backslash
+    if [[ "$CLEAN_USER" == *"\\"* ]]; then
+        # Split the string at the backslash
+        DOMAIN="${CLEAN_USER%%\\*}"
+        USER_NAME="${CLEAN_USER##*\\}"
+        
+        # Add domain and split user to the command
+        RDP_CMD+=(/d:"$DOMAIN" /u:"$USER_NAME")
+    else
+        # No domain present, add the whole string as the user
+        RDP_CMD+=(/u:"$CLEAN_USER")
+    fi
+    
+    # Add the password, connection flags, and relax TLS strictness
+    RDP_CMD+=(/p:"$PASSWORD" /dynamic-resolution +clipboard /cert:ignore /tls:seclevel:0)
+    
+    # Execute the final array as a command
+    "${RDP_CMD[@]}"
+fi
