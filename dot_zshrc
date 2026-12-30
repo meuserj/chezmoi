@@ -78,33 +78,29 @@ fi
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(\
-    alias-finder\
+    aliases\
+    bgnotify\
     common-aliases\
-    cp\
-    emoji-clock\
-    emoji\
+    copybuffer\
+    copyfile\
+    copypath\
+    colored-man-pages\
     extract\
-    gnu-utils\
     history\
-    isodate\
     jira\
-    jsontools\
-    jump\
     magic-enter\
     profiles\
-    safe-paste\
+    sudo\
     systemadmin\
     universalarchive\
     vi-mode\
-    web-search\
-    z\
- tmuxinator)
+ )
 if [[ -f /etc/os-release ]]
 then
     source /etc/os-release
     if [[ $ID == "debian" ]]
     then
-        plugins+=(ubuntu)
+        plugins+=(debian)
     elif [[ $ID == "ubuntu" ]]
     then
         plugins+=(ubuntu)
@@ -118,9 +114,9 @@ if command -v brew >/dev/null
 then
     plugins+=(brew)
 fi
-if command -v convert >/dev/null
+if command -v chezmoi >/dev/null
 then
-    plugins+=(catimg)
+    plugins+=(chezmoi)
 fi
 if command -v chroma >/dev/null || command -v pygmentize  >/dev/null
 then
@@ -150,13 +146,13 @@ then
         plugins+=(systemd)
     fi
 fi
-if [[ -f $HOME/.fzf ]]
+if command -v fzf >/dev/null || [[ -d $HOME/.fzf ]]
 then
     plugins+=(fzf)
 fi
 if command -v git >/dev/null
 then
-    plugins+=(git-extras gitfast gitignore git)
+    plugins+=(gitfast gitignore git)
 fi
 if command -v grc >/dev/null
 then
@@ -164,7 +160,7 @@ then
 fi
 if [[ $(uname -s) == "Darwin" ]]
 then
-    plugins+=(iterm2 macos)
+    plugins+=(iterm2 macos gnu-utils)
 fi
 if command -v mosh >/dev/null
 then
@@ -178,7 +174,11 @@ if command -v npm >/dev/null
 then
     plugins+=(npm)
 fi
-if command -v rustc >/dev/null
+if command -v pip >/dev/null
+then
+    plugins+=(pip)
+fi
+if command -v rustup >/dev/null && command -v cargo >/dev/null
 then
     plugins+=(rust)
 fi
@@ -190,22 +190,34 @@ if command -v thefuck >/dev/null
 then
     plugins+=(thefuck)
 fi
-if command -v tmux >/dev/null
-then
-    plugins+=(tmux)
-fi
 if command -v tmuxinator >/dev/null
 then
     plugins+=(tmuxinator)
 fi
-if command -v docker >/dev/null
+if command -v rclone >/dev/null
 then
-    plugins+=(docker)
+    plugins+=(rclone)
 fi
-if command -v docker-compose >/dev/null
+if command -v tailscale >/dev/null
 then
-    plugins+=(docker-compose)
+    plugins+=(tailscale)
 fi
+if command -v snap >/dev/null
+then
+    plugins+=(snap)
+fi
+if command -v python >/dev/null
+then
+    plugins+=(python)
+fi
+if command -v ssh >/dev/null
+then
+    plugins+=(ssh)
+fi
+
+plugins+=(zsh-autosuggestions zsh-syntax-highlighting)
+
+fpath=(/usr/local/share/zsh-completions $fpath)
 
 DISABLE_AUTO_UPDATE="true"
 source $ZSH/oh-my-zsh.sh
@@ -305,12 +317,6 @@ setopt appendhistory autocd beep extendedglob notify autopushd pushdminus pushds
 unsetopt nomatch
 bindkey -v
 # End of lines configured by zsh-newuser-install
-# The following lines were added by compinstall
-zstyle :compinstall filename '$HOME/.zshrc'
-
-autoload -Uz compinit
-compinit
-# End of lines added by compinstall
 
 # puts the cursor at the end when going back in history
 bindkey '^[[A' up-line-or-history
@@ -342,16 +348,13 @@ else
 fi
 alias wttr="curl wttr.in/indianapolis?u"
 export PATH=$HOME/bin:$PATH
-export LESS_TERMCAP_mb=$'\E[01;31m'
-export LESS_TERMCAP_md=$'\E[01;31m'
-export LESS_TERMCAP_me=$'\E[0m'
-export LESS_TERMCAP_se=$'\E[0m'
-export LESS_TERMCAP_so=$'\E[01;44;33m'
-export LESS_TERMCAP_ue=$'\E[0m'
-export LESS_TERMCAP_us=$'\E[01;32m'
-
-
-fpath=(/usr/local/share/zsh-completions $fpath)
+# export LESS_TERMCAP_mb=$'\E[01;31m'
+# export LESS_TERMCAP_md=$'\E[01;31m'
+# export LESS_TERMCAP_me=$'\E[0m'
+# export LESS_TERMCAP_se=$'\E[0m'
+# export LESS_TERMCAP_so=$'\E[01;44;33m'
+# export LESS_TERMCAP_ue=$'\E[0m'
+# export LESS_TERMCAP_us=$'\E[01;32m'
 
 
 function ssh-authorize
@@ -367,7 +370,6 @@ function vi-session {
 uname=$(uname)
 if [ "$TERM" != "dumb" ]; then
     # source $HOME/.shellprompt.sh
-    source $HOME/.zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
     if command -v lsd >/dev/null
     then
         alias ls='lsd'
@@ -387,8 +389,6 @@ if [ $uname == CYGWIN_NT-6.3 ]
 then
     PATH=$PATH:$(cygpath $APPDATA)/npm
 fi
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"

@@ -20,13 +20,6 @@
     url = "https://github.com/lemnos/theme.sh.git"
     refreshPeriod = "168h"
 
-# ZSH Syntax Highlighting
-[".zsh-syntax-highlighting"]
-    type = "git-repo"
-    url = "https://github.com/zsh-users/zsh-syntax-highlighting.git"
-    refreshPeriod = "168h"
-
-
 # Oh My Posh (assets: posh-{linux,darwin,windows}-{amd64,arm64}[.exe])
 {{ if and (has $os (list "linux" "darwin" "windows")) (has $arch (list "amd64" "arm64")) -}}
 ["bin/oh-my-posh{{ $exe }}"]
